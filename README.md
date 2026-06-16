@@ -8,7 +8,7 @@ cryptocli requires Entrust KeyControl version 10.2 or later.
 
 A Cryptographic APIs Vault must be created by the KeyControl Security Administrator. 
 
-Both Cryptographic APIs Vault Users and Administrators can access secrets using the cryptocli with the login URL. 
+Both Cryptographic APIs Vault Users and Administrators can access secrets using the cryptocli with the API Login URL. 
 
 Access to certain commands can be restricted using tokenization permissions from access policies.
 
