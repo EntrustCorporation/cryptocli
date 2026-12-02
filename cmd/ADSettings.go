@@ -31,6 +31,7 @@ const (
 	adDomainName             = "domain-name"
 	adSettingID              = "ad-setting-id"
 	adSettingUIDAttribute    = "uid-attribute"
+	adSettingGroupUIDAttribute = "group-uid-attribute"
 	adSettingType            = "type"
     adSettingNetBIOSName     = "netbios-name"
 	adSettingServiceAccount  = "service-account"
@@ -57,6 +58,7 @@ type ADSetting struct {
 	ServiceAccount  string          `json:"service_account,omitempty"`
 	ServicePassword string          `json:"service_password,omitempty"`
 	UIDAttribute    string          `json:"uid_attribute,omitempty"`
+	GroupUIDAttribute string        `json:"group_uid_attribute,omitempty"`
 	Type            string          `json:"type,omitempty"`
 	NetBIOSName     string          `json:"netbios_name,omitempty"`
 	Servers         []ADServer `json:"servers,omitempty"`
@@ -193,6 +195,7 @@ func updateADSetting(cmd *cobra.Command, args []string) {
 	}
 	adSetting.ServicePassword, _ = flags.GetString(adSettingServicePassword)
 	adSetting.UIDAttribute, _ = flags.GetString(adSettingUIDAttribute)
+	adSetting.GroupUIDAttribute, _ = flags.GetString(adSettingGroupUIDAttribute)
 	adSetting.Type, _ = flags.GetString(adSettingType)
 	adSetting.NetBIOSName, _ = flags.GetString(adSettingNetBIOSName)
 
@@ -213,6 +216,7 @@ func updateADSetting(cmd *cobra.Command, args []string) {
 	// one of the AD Setting attribute must be updated
 	if adSetting.ServiceAccount == "" && adSetting.ServicePassword == "" &&
         adSetting.UIDAttribute == "" && adSetting.NetBIOSName == "" &&
+	adSetting.GroupUIDAttribute == "" &&
 	adSetting.Type == "" && len(adSetting.Servers) == 0 {
 		fmt.Printf("\nOne or more parameter(s) is missing. Usage below.\n\n")
 		cmd.Help()
@@ -272,6 +276,7 @@ func changeADDomain(cmd *cobra.Command, args []string) {
 	adSetting.ServiceAccount, _ = flags.GetString(adSettingServiceAccount)
 	adSetting.ServicePassword, _ = flags.GetString(adSettingServicePassword)
 	adSetting.UIDAttribute, _ = flags.GetString(adSettingUIDAttribute)
+	adSetting.GroupUIDAttribute, _ = flags.GetString(adSettingGroupUIDAttribute)
 	adSetting.NetBIOSName, _ = flags.GetString(adSettingNetBIOSName)
 
 	// Servers JSON
@@ -341,6 +346,9 @@ func init() {
 		"Active Directory Setting ID or Name")
 	updateADSettingsCommand.Flags().StringP(adSettingUIDAttribute, "u", "",
 		"Active Directory UID Attribute")
+	updateADSettingsCommand.Flags().StringP(adSettingGroupUIDAttribute, "g", "",
+		"Active Directory Group UID Attribute (OpenLDAP only, " +
+		"defaults to UID Attribute if not set)")
 	updateADSettingsCommand.Flags().StringP(adSettingType, "t", "",
 		"Domain type")
 	updateADSettingsCommand.Flags().StringP(adSettingNetBIOSName, "n", "",
@@ -390,6 +398,9 @@ func init() {
 		"Active Directory Domain Name")
 	changeADDomainCommand.Flags().StringP(adSettingUIDAttribute, "u", "",
 		"Active Directory UID Attribute")
+	changeADDomainCommand.Flags().StringP(adSettingGroupUIDAttribute, "g", "",
+		"Active Directory Group UID Attribute (OpenLDAP only, " +
+		"defaults to UID Attribute if not set)")
 	changeADDomainCommand.Flags().StringP(adSettingType, "t", "",
 		"Domain type")
 	changeADDomainCommand.Flags().StringP(adSettingNetBIOSName, "n", "",

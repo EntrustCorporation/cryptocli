@@ -37,6 +37,7 @@ const (
 	adServiceAccountName = "ad-service_account_name"
 	adServiceAccountPw   = "ad-service-account-pw"
 	adUID                = "ad-uid"
+	adGroupUID           = "ad-group-uid"
 	adServers            = "ad-servers"
 
 	Name = "name"
@@ -62,6 +63,7 @@ type ADDomain struct {
 	ServiceAccountName string           `json:"service_account_name,omitempty"`
 	ServiceAccountPw   string           `json:"service_account_pw,omitempty"`
 	UID                string           `json:"uid,omitempty"`
+	GroupUID           string           `json:"group_uid,omitempty"`
 	Servers            []AuthToADServer `json:"servers,omitempty"`
 }
 
@@ -150,6 +152,7 @@ func updateTenantAuthMethodToAD(cmd *cobra.Command, args []string) {
 	adDomain.ServiceAccountName = serviceUsername
 	adDomain.ServiceAccountPw = servicePassword
 	adDomain.UID, _ = flags.GetString(adUID)
+	adDomain.GroupUID, _ = flags.GetString(adGroupUID)
 
 	JSONFile, _ := flags.GetString(adServers)
 	if JSONFile != "" {
@@ -205,6 +208,9 @@ func init() {
 		"Active Directory Name")
 	updateTenantAuthMethodToADCommand.Flags().StringP(adUID, "u", "",
 		"Active Directory UID Attribute")
+	updateTenantAuthMethodToADCommand.Flags().StringP(adGroupUID, "g", "",
+		"Active Directory Group UID Attribute (OpenLDAP only, "+
+			"defaults to UID Attribute if not set)")
 	updateTenantAuthMethodToADCommand.Flags().StringP(adDomainType, "t", "",
 		"Active Directory domain type. Supported values: microsoft_Ad, openLDAP")
 	updateTenantAuthMethodToADCommand.Flags().StringP(adServiceAccountName, "s", "",

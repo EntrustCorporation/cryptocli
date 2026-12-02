@@ -3,9 +3,9 @@ Golang installation
 
 1. Check for latest stable Golang Linux version at https://go.dev/dl/
 
-2. As root, do, wget https://go.dev/dl/go1.21.0.linux-amd64.tar.gz
+2. As root, do, wget https://go.dev/dl/go1.26.11.linux-amd64.tar.gz
 
-3. As root, tar -C /usr/local -xzf go1.21.0.linux-amd64.tar.gz
+3. As root, tar -C /usr/local -xzf go1.26.11.linux-amd64.tar.gz
 
 4. Go should be installed at, /usr/local/go/bin/go. To find go binary, adjust PATH as, export PATH=$PATH:/usr/local/go/bin
 

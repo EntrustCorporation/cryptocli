@@ -39,11 +39,12 @@ type tokenInfo struct {
 	AccessToken string `json:"access_token"`
 	Server      string `json:"server"`
 	CACertFile  string `json:"cacert_file"`
+	VaultId     string `json:"vault_id,omitempty"`
 }
 
 var gTokenInfo tokenInfo
 
-func SaveAccessToken(tokenFile, accessToken, server, caCertFile string) (string, error) {
+func SaveAccessToken(tokenFile, accessToken, server, caCertFile, vaultId string) (string, error) {
 	if tokenFile == "" {
 		tokenDir, err := GetDataDir()
 		if err != nil {
@@ -55,7 +56,8 @@ func SaveAccessToken(tokenFile, accessToken, server, caCertFile string) (string,
 	info := tokenInfo{
 		AccessToken: accessToken,
 		Server:      server,
-		CACertFile:  caCertFile}
+		CACertFile:  caCertFile,
+		VaultId:     vaultId}
 
 	file, err := os.Create(tokenFile)
 	if err != nil {
@@ -102,6 +104,10 @@ func GetServer() string {
 
 func GetCACertFile() string {
 	return gTokenInfo.CACertFile
+}
+
+func GetVaultId() string {
+	return gTokenInfo.VaultId
 }
 
 func JsonStrToMap(jsonStr string) map[string]interface{} {

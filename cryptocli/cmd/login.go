@@ -45,7 +45,7 @@ type accessToken struct {
 
 var VaultName = "Cryptographic APIs Vault"
 
-var login_url_pattern = `^https://\d{1,3}(\.\d{1,3}){3}/token/1\.0/Login/[0-9a-fA-F-]+/?$`
+var login_url_path_pattern = `^/token/1\.0/Login/[0-9a-fA-F-]+/?$`
 
 func getCredentials(prefix, user, password string) (string, string) {
 
@@ -86,15 +86,16 @@ func loginAPI(cmd *cobra.Command, args []string) {
 	params["password"] = password
 
 	loginURL, _ := flags.GetString(loginOptionLoginURL)
-	matched, err := regexp.MatchString(login_url_pattern, loginURL)
-	if err != nil || !matched {
-		fmt.Printf("Invalid %s login URL: %s\nPlease provide a valid login URL for %s\nExpected format: https://<ip>/token/1.0/Login/<vaultid>/\n", VaultName, loginURL, VaultName)
-		os.Exit(1)
-	}
 	uri, err := url.Parse(loginURL)
 	if err != nil {
 		fmt.Printf("Invalid URL %s - %v\n", loginURL, err)
 		os.Exit(2)
+	}
+
+	matched, err := regexp.MatchString(login_url_path_pattern, uri.Path)
+	if err != nil || !matched || uri.Scheme != "https" || uri.Hostname() == "" {
+		fmt.Printf("Invalid %s login URL: %s\nPlease provide a valid login URL for %s\nExpected format: https://<host>/token/1.0/Login/<vaultid>/\n", VaultName, loginURL, VaultName)
+		os.Exit(1)
 	}
 
 	jsonParams, err := json.Marshal(params)
@@ -112,8 +113,15 @@ func loginAPI(cmd *cobra.Command, args []string) {
 		os.Exit(3)
 	}
 
+	// extract vault ID from login URL path
+	vaultId := ""
+	pathParts := strings.Split(uri.Path, "/Login/")
+	if len(pathParts) == 2 {
+		vaultId = strings.TrimSuffix(pathParts[1], "/")
+	}
+
 	tokenFile, _ := flags.GetString(loginOptionTokenFile)
-	tokenFile, err = SaveAccessToken(tokenFile, respData.Token, uri.Hostname(), cacert)
+	tokenFile, err = SaveAccessToken(tokenFile, respData.Token, uri.Hostname(), cacert, vaultId)
 	if err != nil {
 		fmt.Printf("\nError saving access token to %s - %v\n", tokenFile, err)
 		os.Exit(4)
